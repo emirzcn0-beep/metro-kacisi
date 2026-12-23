@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Metro Kaçışı</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10151d;color:white;font-family:Arial;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh}
+#info{position:absolute;top:15px;left:15px;font-size:18px}
+#controls{position:absolute;bottom:25px;width:100%;display:flex;justify-content:space-around}
+button{background:#ffffff33;color:white;border:2px solid white;border-radius:15px;padding:18px;font-size:20px}
+</style>
+</head>
+<body>
+<div id="info">METRO KAÇIŞI | Skor: <span id="score">0</span></div>
+<canvas id="game"></canvas>
+<div id="controls">
+<button id="left">◀</button>
+<button id="jump">ZIPLA</button>
+<button id="right">▶</button>
+</div>
+<script>
+const c=document.getElementById("game"),ctx=c.getContext("2d");
+let lane=1,score=0,jumping=false,obstacles=[];
+function resize(){c.width=innerWidth;c.height=innerHeight}
+resize();onresize=resize;
+function obstacle(){obstacles.push({lane:Math.floor(Math.random()*3),y:-80})}
+setInterval(obstacle,1300);
+function draw(){
+ctx.fillStyle="#202a35";ctx.fillRect(0,0,c.width,c.height);
+ctx.fillStyle="#424b55";
+ctx.beginPath();ctx.moveTo(c.width*.2,0);ctx.lineTo(c.width*.8,0);ctx.lineTo(c.width, c.height);ctx.lineTo(0,c.height);ctx.fill();
+for(let i=1;i<3;i++){ctx.strokeStyle="#aaa";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(c.width*(.2+i*.2),0);ctx.lineTo(c.width*(i/3),c.height);ctx.stroke()}
+obstacles.forEach(o=>{
+o.y+=5;
+let x=c.width*(.2+o.lane*.2)+o.y*.2;
+ctx.fillStyle="#c73535";ctx.fillRect(x,o.y,45,55);
+});
+obstacles=obstacles.filter(o=>o.y<c.height+100);
+let x=c.width*(.25+lane*.2);
+ctx.fillStyle="#29b6f6";
+ctx.fillRect(x,c.height-150-(jumping?70:0),45,70);
+score++;
+document.getElementById("score").textContent=Math.floor(score/10);
+requestAnimationFrame(draw);
+}
+function move(d){lane=Math.max(0,Math.min(2,lane+d))}
+document.getElementById("left").onclick=()=>move(-1);
+document.getElementById("right").onclick=()=>move(1);
+document.getElementById("jump").onclick=()=>{jumping=true;setTimeout(()=>jumping=false,500)};
+draw();
+</script>
+</body>
+</html>
